@@ -53,5 +53,8 @@ spec:
         !variables.unreadable
       message: "The API server arguments cannot be read; write every argument after the binary as --name=value, without $(VAR) references (see more at https://kubescape.io/docs/controls/c-0129/)"
     - expression: >-
-        variables.unreadable || variables.profiling.size() > 0 && variables.profiling[variables.profiling.size() - 1].matches('^--profiling=(0|f|F|FALSE|false|False)$')
+        variables.unreadable || variables.profiling.all(a, a.matches('^--profiling=(1|t|T|TRUE|true|True|0|f|F|FALSE|false|False)$'))
+      message: "A --profiling value is not a boolean, so the API server would not start; write --profiling=false (see more at https://kubescape.io/docs/controls/c-0129/)"
+    - expression: >-
+        variables.unreadable || variables.profiling.size() > 0 && !variables.profiling[variables.profiling.size() - 1].matches('^--profiling=(1|t|T|TRUE|true|True)$')
       message: "Profiling is enabled on the API server, which exposes program data; set --profiling=false (see more at https://kubescape.io/docs/controls/c-0129/)"

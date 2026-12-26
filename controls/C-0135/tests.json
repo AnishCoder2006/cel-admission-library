@@ -171,6 +171,22 @@
     ]
   },
   {
+    "name": "The flag name with underscores is the same flag and true is allowed",
+    "template": "pod-kube-apiserver.yaml",
+    "expected": "pass",
+    "field_change_list": [
+      "spec.containers.[0].command=[\"kube-apiserver\", \"--service_account_lookup=true\"]"
+    ]
+  },
+  {
+    "name": "A value that is not a boolean before a true one is blocked, pflag parses every occurrence",
+    "template": "pod-kube-apiserver.yaml",
+    "expected": "fail",
+    "field_change_list": [
+      "spec.containers.[0].command=[\"kube-apiserver\", \"--service-account-lookup=no\", \"--service-account-lookup=true\"]"
+    ]
+  },
+  {
     "name": "A flag that only starts with the same name is another flag",
     "template": "pod-kube-apiserver.yaml",
     "expected": "pass",

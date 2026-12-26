@@ -59,8 +59,11 @@ spec:
         variables.unreadable || variables.auditLogMaxage.size() > 0
       message: "The API server does not set --audit-log-maxage; set it to 30 or more (see more at https://kubescape.io/docs/controls/c-0131/)"
     - expression: >-
-        variables.unreadable || variables.auditLogMaxage.size() == 0 || variables.auditLogMaxageValue.matches('^[+]?(0|[1-9][0-9]*)$')
-      message: "The value of --audit-log-maxage is not a plain decimal number; kube-apiserver reads a leading zero as octal and also reads hexadecimal, binary and underscore forms, so write it as 30 or more in decimal (see more at https://kubescape.io/docs/controls/c-0131/)"
+        variables.unreadable || variables.auditLogMaxage.all(a, a.matches('^--audit[-_]log[-_]maxage=[+]?(0|[1-9][0-9]{0,17})$'))
+      message: "A value of --audit-log-maxage is not a plain decimal number; kube-apiserver reads a leading zero as octal and also reads hexadecimal, binary and underscore forms, so write it in decimal (see more at https://kubescape.io/docs/controls/c-0131/)"
     - expression: >-
-        variables.unreadable || variables.auditLogMaxage.size() == 0 || !variables.auditLogMaxageValue.matches('^[+]?(0|[1-9][0-9]*)$') || variables.auditLogMaxageValue.replace('+', '').size() > 9 || int(variables.auditLogMaxageValue.replace('+', '')) >= 30
+        variables.unreadable || variables.auditLogMaxage.size() == 0 || !variables.auditLogMaxageValue.matches('^[+]?(0|[1-9][0-9]*)$') || variables.auditLogMaxageValue.replace('+', '').size() > 18 || int(variables.auditLogMaxageValue.replace('+', '')) >= 30
       message: "The API server keeps old audit log files for fewer than 30 days; set --audit-log-maxage to 30 or more (see more at https://kubescape.io/docs/controls/c-0131/)"
+    - expression: >-
+        variables.unreadable || variables.auditLogMaxage.size() == 0 || !variables.auditLogMaxageValue.matches('^[+]?(0|[1-9][0-9]*)$') || (variables.auditLogMaxageValue.replace('+', '').size() <= 18 && int(variables.auditLogMaxageValue.replace('+', '')) <= 106751)
+      message: "The retention is too long for the audit logger, which counts it in nanoseconds: above 106751 days the value overflows and rotation removes old files; set --audit-log-maxage to at most 106751 (see more at https://kubescape.io/docs/controls/c-0131/)"

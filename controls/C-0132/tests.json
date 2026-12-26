@@ -73,27 +73,35 @@
     ]
   },
   {
-    "name": "--audit-log-maxbackup=1000000 is allowed",
+    "name": "--audit-log-maxbackup=999999999999999999 is the highest value and is allowed",
     "template": "pod-kube-apiserver.yaml",
     "expected": "pass",
     "field_change_list": [
-      "spec.containers.[0].command=[\"kube-apiserver\", \"--audit-log-maxbackup=1000000\"]"
+      "spec.containers.[0].command=[\"kube-apiserver\", \"--audit-log-maxbackup=999999999999999999\"]"
     ]
   },
   {
-    "name": "--audit-log-maxbackup=999999999 is allowed",
+    "name": "--audit-log-maxbackup=1000000000000000000 is above the highest value and is blocked",
     "template": "pod-kube-apiserver.yaml",
-    "expected": "pass",
+    "expected": "fail",
     "field_change_list": [
-      "spec.containers.[0].command=[\"kube-apiserver\", \"--audit-log-maxbackup=999999999\"]"
+      "spec.containers.[0].command=[\"kube-apiserver\", \"--audit-log-maxbackup=1000000000000000000\"]"
     ]
   },
   {
-    "name": "--audit-log-maxbackup=1000000000 has more than nine digits and is allowed",
+    "name": "A value with twenty digits is blocked",
     "template": "pod-kube-apiserver.yaml",
-    "expected": "pass",
+    "expected": "fail",
     "field_change_list": [
-      "spec.containers.[0].command=[\"kube-apiserver\", \"--audit-log-maxbackup=1000000000\"]"
+      "spec.containers.[0].command=[\"kube-apiserver\", \"--audit-log-maxbackup=10000000000000000000\"]"
+    ]
+  },
+  {
+    "name": "A value that is not a number before a valid one is blocked, pflag parses every occurrence",
+    "template": "pod-kube-apiserver.yaml",
+    "expected": "fail",
+    "field_change_list": [
+      "spec.containers.[0].command=[\"kube-apiserver\", \"--audit-log-maxbackup=abc\", \"--audit-log-maxbackup=10\"]"
     ]
   },
   {

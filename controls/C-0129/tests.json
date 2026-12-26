@@ -137,6 +137,14 @@
     ]
   },
   {
+    "name": "A value that is not a boolean before a false one is blocked, pflag parses every occurrence",
+    "template": "pod-kube-apiserver.yaml",
+    "expected": "fail",
+    "field_change_list": [
+      "spec.containers.[0].command=[\"kube-apiserver\", \"--profiling=no\", \"--profiling=false\"]"
+    ]
+  },
+  {
     "name": "The last occurrence wins: false after true is allowed",
     "template": "pod-kube-apiserver.yaml",
     "expected": "pass",

@@ -53,5 +53,8 @@ spec:
         !variables.unreadable
       message: "The API server arguments cannot be read; write every argument after the binary as --name=value, without $(VAR) references (see more at https://kubescape.io/docs/controls/c-0135/)"
     - expression: >-
-        variables.unreadable || variables.lookup.size() == 0 || variables.lookup[variables.lookup.size() - 1].matches('^--service-account-lookup=(1|t|T|TRUE|true|True)$')
-      message: "The API server does not check that the service account of a token exists; set --service-account-lookup=true (see more at https://kubescape.io/docs/controls/c-0135/)"
+        variables.unreadable || variables.lookup.all(a, a.matches('^--service[-_]account[-_]lookup=(1|t|T|TRUE|true|True|0|f|F|FALSE|false|False)$'))
+      message: "A --service-account-lookup value is not a boolean, so the API server would not start; write --service-account-lookup=true (see more at https://kubescape.io/docs/controls/c-0135/)"
+    - expression: >-
+        variables.unreadable || variables.lookup.size() == 0 || !variables.lookup[variables.lookup.size() - 1].matches('^--service[-_]account[-_]lookup=(0|f|F|FALSE|false|False)$')
+      message: "The API server does not check that the secret and service account of a legacy token exist; set --service-account-lookup=true (see more at https://kubescape.io/docs/controls/c-0135/)"
